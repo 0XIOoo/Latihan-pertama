@@ -3,19 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
 <title>Tracker Lamaran Kerja</title>
 <style>
-  body { font-family: Arial, sans-serif; max-width: 900px; margin: 30px auto; padding: 0 15px; background: #f4f6f8; color: #222; }
-  h1 { text-align: center; }
-  form, .tools { background: #fff; padding: 15px; border-radius: 8px; margin-bottom: 15px; display: flex; flex-wrap: wrap; gap: 10px; }
-  input, select, button { padding: 8px; font-size: 14px; border: 1px solid #ccc; border-radius: 6px; }
+  :root { color-scheme: light only; }
+  body { font-family: Arial, sans-serif; max-width: 1000px; margin: 30px auto; padding: 0 15px; background: #f4f6f8; color: #222; }
+  h1 { text-align: center; color: #222; }
+  form, .tools { background: #ffffff; padding: 15px; border-radius: 8px; margin-bottom: 15px; display: flex; flex-wrap: wrap; gap: 10px; }
+  input, select, button { padding: 8px; font-size: 14px; border: 1px solid #999; border-radius: 6px; background: #ffffff; color: #222; }
+  input::placeholder { color: #777; }
   input, select { flex: 1; min-width: 140px; }
-  button { background: #2563eb; color: #fff; border: none; cursor: pointer; }
+  button { background: #2563eb; color: #ffffff; border: none; cursor: pointer; }
   button.hapus { background: #dc2626; padding: 5px 10px; }
-  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; }
-  th, td { padding: 10px; text-align: left; border-bottom: 1px solid #eee; }
+  table { width: 100%; border-collapse: collapse; background: #ffffff; border-radius: 8px; overflow: hidden; color: #222; }
+  th, td { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; color: #222; }
   th { background: #e5e7eb; }
-  .kosong { text-align: center; color: #888; padding: 20px; }
+  .kosong { text-align: center; color: #555; padding: 20px; }
 </style>
 </head>
 <body>
@@ -31,16 +34,17 @@
       <option>Ditolak</option>
       <option>Diterima</option>
     </select>
+    <input id="catatan" placeholder="Catatan (opsional)">
     <button type="submit">Tambah</button>
   </form>
 
   <div class="tools">
-    <input id="cari" placeholder="Cari perusahaan atau posisi...">
+    <input id="cari" placeholder="Cari perusahaan, posisi, atau catatan...">
   </div>
 
   <table>
     <thead>
-      <tr><th>Perusahaan</th><th>Posisi</th><th>Tanggal</th><th>Status</th><th>Aksi</th></tr>
+      <tr><th>Perusahaan</th><th>Posisi</th><th>Tanggal</th><th>Status</th><th>Catatan</th><th>Aksi</th></tr>
     </thead>
     <tbody id="isi"></tbody>
   </table>
@@ -61,13 +65,15 @@
     const kata = cari.value.toLowerCase();
     isi.innerHTML = "";
     const hasil = data.filter(function (d) {
-      return d.perusahaan.toLowerCase().includes(kata) || d.posisi.toLowerCase().includes(kata);
+      return d.perusahaan.toLowerCase().includes(kata) ||
+             d.posisi.toLowerCase().includes(kata) ||
+             (d.catatan || "").toLowerCase().includes(kata);
     });
 
     if (hasil.length === 0) {
       const tr = document.createElement("tr");
       const td = document.createElement("td");
-      td.colSpan = 5;
+      td.colSpan = 6;
       td.className = "kosong";
       td.textContent = "Belum ada data.";
       tr.appendChild(td);
@@ -77,7 +83,7 @@
 
     hasil.forEach(function (d) {
       const tr = document.createElement("tr");
-      [d.perusahaan, d.posisi, d.tanggal, d.status].forEach(function (teks) {
+      [d.perusahaan, d.posisi, d.tanggal, d.status, d.catatan || "-"].forEach(function (teks) {
         const td = document.createElement("td");
         td.textContent = teks;
         tr.appendChild(td);
@@ -104,7 +110,8 @@
       perusahaan: document.getElementById("perusahaan").value,
       posisi: document.getElementById("posisi").value,
       tanggal: document.getElementById("tanggal").value,
-      status: document.getElementById("status").value
+      status: document.getElementById("status").value,
+      catatan: document.getElementById("catatan").value
     });
     simpan();
     form.reset();
